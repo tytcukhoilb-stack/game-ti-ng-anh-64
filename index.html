@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử thách Tiếng Anh Lớp 6 - Giữa Kỳ 1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&display=swap');
+        body { font-family: 'Quicksand', sans-serif; background: #f0fdf4; }
+        .mascot-bounce { animation: bounce 2s infinite; }
+        @keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4">
+
+    <div class="mb-6 text-center">
+        <div class="inline-block p-4 mascot-bounce">
+            <svg width="80" height="80" viewBox="0 0 100 100" class="fill-yellow-400">
+                <circle cx="50" cy="50" r="45" stroke="#ca8a04" stroke-width="4"/>
+                <circle cx="35" cy="40" r="8" class="fill-slate-800"/>
+                <circle cx="65" cy="40" r="8" class="fill-slate-800"/>
+                <path d="M30 70 Q 50 85 70 70" stroke="#991b1b" stroke-width="6" fill="none" stroke-linecap="round"/>
+            </svg>
+        </div>
+        <h1 class="text-4xl font-bold text-emerald-700">English Fun Quiz</h1>
+    </div>
+
+    <div id="game-app" class="w-full max-w-lg glass-card rounded-3xl shadow-2xl p-6 md:p-8 border-4 border-emerald-100">
+        <div id="screen-start" class="text-center">
+            <h2 class="text-2xl font-bold text-slate-700 mb-4">Chào bé!</h2>
+            <p class="text-slate-600 mb-8">Sẵn sàng để vượt qua 28 câu hỏi cùng thầy mascot chưa nào?</p>
+            <button onclick="startGame()" class="bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-4 px-10 rounded-full shadow-lg transition-transform hover:scale-105 text-xl">Bắt đầu!</button>
+        </div>
+
+        <div id="screen-game" class="hidden">
+            <div class="flex justify-between items-center mb-6">
+                <span id="question-progress" class="text-emerald-700 font-bold bg-emerald-100 px-3 py-1 rounded-full">Câu 1/28</span>
+                <span id="score-display" class="text-amber-600 font-bold">Điểm: 0</span>
+            </div>
+            <div id="question-container" class="mb-6">
+                <h2 id="question-text" class="text-xl font-semibold text-slate-800 mb-6 leading-relaxed"></h2>
+                <div id="options-container" class="grid gap-4"></div>
+                <!-- Feedback Area -->
+                <div id="feedback-box" class="hidden mt-6 p-4 rounded-xl bg-blue-50 border-2 border-blue-200">
+                    <p id="feedback-text" class="text-sm text-blue-800 mb-3"></p>
+                    <button id="next-btn" onclick="nextQuestion()" class="w-full bg-blue-500 text-white py-2 rounded-lg font-bold">Tiếp theo →</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-end" class="hidden text-center">
+            <h2 class="text-3xl font-bold text-emerald-600 mb-4">Chúc mừng con!</h2>
+            <div id="final-result-emoji" class="text-6xl mb-4">🎉</div>
+            <p id="final-score" class="text-xl text-slate-700 mb-8 font-bold"></p>
+            <button onclick="location.reload()" class="bg-slate-800 text-white py-3 px-8 rounded-full font-bold hover:bg-slate-700">Chơi lại lần nữa</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { q: "1. Phát âm khác: A. teachers, B. desks, C. rubbers, D. rulers.", type: "mcq", options: ["A", "B", "C", "D"], correct: "B", note: "Desks kết thúc bằng /s/, các từ còn lại kết thúc bằng /z/." },
+            { q: "2. Phát âm khác: A. pencil, B. help, C. lesson, D. new.", type: "mcq", options: ["A", "B", "C", "D"], correct: "D", note: "New phát âm là /nju:/, các từ còn lại là âm /e/." },
+            { q: "3. Phát âm khác: A. know, B. close, C. town, D. sofa.", type: "mcq", options: ["A", "B", "C", "D"], correct: "C", note: "Town phát âm là /au/, các từ còn lại là /əʊ/." },
+            { q: "4. Phát âm khác: A. picture, B. kitchen, C. describe, D. attic.", type: "mcq", options: ["A", "B", "C", "D"], correct: "C", note: "Describe phát âm là /ai/, các từ còn lại là /i/." },
+            { q: "5. We ___ in a house in the countryside.", type: "mcq", options: ["A. live", "B. living", "C. lives", "D. are live"], correct: "A. live", note: "Chủ ngữ 'We' đi với động từ nguyên thể." },
+            { q: "6. I want ___ swimming.", type: "mcq", options: ["A. go", "B. to go", "C. going", "D. goes"], correct: "B. to go", note: "Cấu trúc want + to V." },
+            { q: "7. Listen! ___ he singing in the bathroom?", type: "mcq", options: ["A. Does", "B. Is", "C. Do", "D. Are"], correct: "B. Is", note: "Listen! (Nghe này) là dấu hiệu thì HT tiếp diễn: Is + S + V-ing." },
+            { q: "8. My mother likes ___ our summer holidays.", type: "mcq", options: ["A. spend", "B. spends", "C. spending", "D. is spending"], correct: "C. spending", note: "Like + V-ing: Yêu thích làm gì." },
+            { q: "9. Where are you, Hoa? - I'm downstairs. I ___ to music.", type: "mcq", options: ["A. to listen", "B. listen", "C. am listening", "D. listens"], correct: "C. am listening", note: "Hành động đang xảy ra tại thời điểm nói." },
+            { q: "10. How's your class this year? - Great. ___ forty-seven students.", type: "mcq", options: ["A. It's", "B. They're", "C. There's", "D. There're"], correct: "D. There're", note: "Students là danh từ số nhiều, dùng There are." },
+            { q: "11. My mother also listens ___ me when I'm sad.", type: "mcq", options: ["A. to", "B. with", "C. for", "D. in"], correct: "A. to", note: "Cấu trúc: listen to (lắng nghe ai)." },
+            { q: "12. I'm always nervous when I'm ___ an exam.", type: "mcq", options: ["A. taking", "B. making", "C. working", "D. writing"], correct: "A. taking", note: "Cấu trúc: take an exam (làm bài kiểm tra)." },
+            { q: "13. I (meet) my uncle every day before breakfast.", type: "input", correct: "meet", note: "Every day là dấu hiệu thì HT đơn." },
+            { q: "14. You (have) dinner with Mr. Bean tonight?", type: "input", correct: "are having", note: "Hành động dự định tương lai theo kế hoạch dùng HT tiếp diễn." },
+            { q: "15. Bob (not like) to listen to rock music.", type: "input", correct: "doesn't like", note: "Like là động từ chỉ trạng thái, không chia tiếp diễn." },
+            { q: "16. The guests (leave) at 9 a.m. next Wednesday.", type: "input", correct: "are leaving", note: "Kế hoạch tương lai dùng HT tiếp diễn." },
+            { q: "17. I (not go) to the party tomorrow afternoon.", type: "input", correct: "am not going", note: "Kế hoạch tương lai dùng HT tiếp diễn." },
+            { q: "18. Peter lives in Sydney, Australia. (Đúng/Sai)", type: "bool", correct: "Đúng", note: "Thông tin trong bài: Peter lives in Sydney." },
+            { q: "19. There are eight rooms in Peter's house. (Đúng/Sai)", type: "bool", correct: "Sai", note: "Nhà có: living room, kitchen, 4 bedrooms, 3 bathrooms = 9 phòng." },
+            { q: "20. Sue is a student at Law University. (Đúng/Sai)", type: "bool", correct: "Đúng", note: "Đúng với thông tin bài đọc." },
+            { q: "21. Peter's school is far from his house. (Đúng/Sai)", type: "bool", correct: "Sai", note: "Bài nói là trường học gần nhà." },
+            { q: "22. Peter likes his family very much. (Đúng/Sai)", type: "bool", correct: "Đúng", note: "Peter nói anh ấy thật may mắn có gia đình tuyệt vời." },
+            { q: "23. Viết: Mrs. Hoa / our / English / teacher.", type: "input", correct: "Mrs. Hoa is our English teacher", note: "Cấu trúc: S + is + noun." },
+            { q: "24. Viết: There / six coloured pencils / my friend's box.", type: "input", correct: "There are six coloured pencils in my friend's box", note: "Cấu trúc: There are + danh từ số nhiều." },
+            { q: "25. Viết: Where / Mrs. Lan / live / ?", type: "input", correct: "Where does Mrs. Lan live", note: "Câu hỏi HT đơn: Where + does + S + V?" },
+            { q: "26. The dog is left of sofa & right of wardrobe. -> The dog is _______ the sofa and the wardrobe.", type: "input", correct: "between", note: "Between: ở giữa 2 vật." },
+            { q: "27. Tom's bedroom has 2 bookshelves. -> There _______ two bookshelves in Tom's bedroom.", type: "input", correct: "are", note: "Bookshelves là số nhiều." },
+            { q: "28. I don't have a bookshelf in my bedroom. -> There _______ a bookshelf in my bedroom.", type: "input", correct: "isn't", note: "Bookshelf là số ít." }
+        ];
+
+        let currentIdx = 0, score = 0, answered = false;
+
+        function startGame() {
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-game').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            answered = false;
+            document.getElementById('feedback-box').classList.add('hidden');
+            const q = questions[currentIdx];
+            document.getElementById('question-progress').innerText = `Câu ${currentIdx + 1}/28`;
+            document.getElementById('question-text').innerText = q.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+
+            if (q.type === 'mcq') {
+                q.options.forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full p-4 text-left border-2 border-emerald-100 bg-emerald-50 rounded-xl hover:bg-emerald-100 transition';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(opt.split('. ')[1] || opt);
+                    container.appendChild(btn);
+                });
+            } else if (q.type === 'bool') {
+                ['Đúng', 'Sai'].forEach(opt => {
+                    const btn = document.createElement('button');
+                    btn.className = 'w-full p-4 border-2 border-emerald-100 bg-emerald-50 rounded-xl hover:bg-emerald-100';
+                    btn.innerText = opt;
+                    btn.onclick = () => checkAnswer(opt);
+                    container.appendChild(btn);
+                });
+            } else {
+                const input = document.createElement('input');
+                input.className = 'w-full p-4 border-2 border-emerald-200 rounded-xl focus:border-emerald-500 outline-none';
+                input.placeholder = 'Nhập câu trả lời...';
+                input.id = 'user-input';
+                container.appendChild(input);
+                const btn = document.createElement('button');
+                btn.className = 'mt-3 bg-emerald-500 text-white p-3 rounded-xl font-bold';
+                btn.innerText = 'Kiểm tra';
+                btn.onclick = () => checkAnswer(document.getElementById('user-input').value);
+                container.appendChild(btn);
+            }
+        }
+
+        function checkAnswer(userAnswer) {
+            if (answered) return;
+            answered = true;
+            const q = questions[currentIdx];
+            const isCorrect = userAnswer.trim().toLowerCase() === q.correct.toLowerCase();
+            if (isCorrect) score++;
+            
+            document.getElementById('score-display').innerText = `Điểm: ${score}`;
+            showFeedback(isCorrect, q.note);
+        }
+
+        function showFeedback(isCorrect, note) {
+            const box = document.getElementById('feedback-box');
+            box.classList.remove('hidden');
+            box.className = `mt-6 p-4 rounded-xl border-2 ${isCorrect ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`;
+            document.getElementById('feedback-text').innerHTML = `<strong>${isCorrect ? 'Chính xác! 🎉' : 'Chưa đúng rồi!'}</strong><br>${note}`;
+        }
+
+        function nextQuestion() {
+            currentIdx++;
+            if (currentIdx < questions.length) renderQuestion();
+            else showEnd();
+        }
+
+        function showEnd() {
+            document.getElementById('screen-game').classList.add('hidden');
+            document.getElementById('screen-end').classList.remove('hidden');
+            document.getElementById('final-score').innerText = `Con đạt được: ${score}/${questions.length} điểm!`;
+        }
+    </script>
+</body>
+</html>
